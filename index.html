@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VR Jump - 上空へ飛べ</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="ui-overlay">
+    <div id="loading-screen">
+      <div class="loader-box">
+        <div class="spinner"></div>
+        <p id="loading-msg">現在地を取得中...</p>
+      </div>
+    </div>
+
+    <div id="hud" class="hidden">
+      <div id="altitude-bar">
+        <div id="altitude-fill"></div>
+      </div>
+      <div id="altitude-label">高度: <span id="alt-value">0</span> m</div>
+      <div id="phase-label">フェーズ: <span id="phase-name">地上</span></div>
+    </div>
+
+    <div id="controls-hint" class="hidden">
+      <span>↑/W = 上昇 &nbsp; ↓/S = 下降 &nbsp; スペース = ブースト &nbsp; VRモード = ゴーグルアイコン</span>
+    </div>
+
+    <div id="api-form" class="hidden">
+      <div class="form-box">
+        <h2>Google Maps API キー</h2>
+        <input type="text" id="api-key-input" placeholder="AIzaSy...">
+        <button id="api-key-submit">ゲーム開始</button>
+      </div>
+    </div>
+  </div>
+
+  <a-scene id="vr-scene" class="hidden"
+    vr-mode-ui="enterVRButton: #enter-vr-btn"
+    renderer="antialias: true; colorManagement: true"
+    fog="type: exponential; color: #87CEEB; density: 0.0008">
+
+    <a-assets id="assets">
+      <img id="ground-pano" crossorigin="anonymous">
+      <img id="aerial-img"  crossorigin="anonymous">
+    </a-assets>
+
+    <!-- Sky sphere: transitions ground → aerial → space -->
+    <a-sky id="sky-sphere" src="#ground-pano" rotation="0 -90 0" opacity="1"></a-sky>
+    <a-sky id="sky-overlay" color="#87CEEB" opacity="0"></a-sky>
+
+    <!-- Ground plane -->
+    <a-plane id="ground-plane"
+      position="0 0 0" rotation="-90 0 0"
+      width="2000" height="2000"
+      color="#3a7d3a" opacity="0.8"
+      shadow="receive: true">
+    </a-plane>
+
+    <!-- Stars (visible at high altitude) -->
+    <a-entity id="stars" visible="false">
+      <a-entity particle-system="preset: stars; particleCount: 3000; size: 1; color: #FFF,#AAF"></a-entity>
+    </a-entity>
+
+    <!-- Clouds -->
+    <a-entity id="clouds-layer" position="0 300 0">
+    </a-entity>
+
+    <!-- Camera rig for flying -->
+    <a-entity id="camera-rig" position="0 1.6 0">
+      <a-camera id="player-cam"
+        look-controls="pointerLockEnabled: false"
+        wasd-controls="enabled: false"
+        near="0.1" far="50000">
+
+        <a-entity cursor="fuse: false" raycaster="objects: .interactive"></a-entity>
+
+        <!-- VR controllers -->
+        <a-entity laser-controls="hand: right" raycaster="objects: .interactive; lineColor: #fff; lineOpacity: 0.8"></a-entity>
+      </a-camera>
+    </a-entity>
+
+    <!-- Altitude marker rings (visual feedback) -->
+    <a-entity id="ring-100" position="0 100 0" visible="false">
+      <a-torus radius="50" radius-tubular="0.5" color="#FFD700" opacity="0.4" rotation="90 0 0"></a-torus>
+    </a-entity>
+    <a-entity id="ring-1000" position="0 1000 0" visible="false">
+      <a-torus radius="200" radius-tubular="1" color="#FF6B6B" opacity="0.4" rotation="90 0 0"></a-torus>
+    </a-entity>
+
+    <!-- Ambient + directional light -->
+    <a-light type="ambient" color="#cce8ff" intensity="0.6"></a-light>
+    <a-light type="directional" position="1 2 1" intensity="1.2" color="#fff9e6" castShadow="true"></a-light>
+
+    <!-- Enter VR button placeholder -->
+    <a-entity id="enter-vr-btn"></a-entity>
+  </a-scene>
+
+  <button id="enter-vr-btn-ui" class="hidden" title="VRモードで開く">
+    <svg viewBox="0 0 100 60" width="40" height="24">
+      <rect x="5" y="10" width="90" height="40" rx="8" fill="none" stroke="white" stroke-width="5"/>
+      <circle cx="32" cy="30" r="12" fill="white"/>
+      <circle cx="68" cy="30" r="12" fill="white"/>
+      <line x1="44" y1="30" x2="56" y2="30" stroke="white" stroke-width="5"/>
+    </svg>
+  </button>
+
+  <script src="js/maps.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
